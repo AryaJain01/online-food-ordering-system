@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Order History & Tracking</h2>
+
+<div class="row">
+    <div class="col-12">
+        {% for order in orders %}
+        <div class="card mb-3 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                <span><strong>Order #{{ order.id }}</strong> - {{ order.created_at|date:"M d, Y H:i" }}</span>
+                <span class="badge 
+                    {% if order.status == 'Pending' %}bg-warning text-dark
+                    {% elif order.status == 'Preparing' %}bg-primary
+                    {% elif order.status == 'Ready' %}bg-info text-dark
+                    {% elif order.status == 'Delivered' %}bg-success
+                    {% endif %}
+                fs-6">{{ order.status }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-9">
+                        <p class="mb-1 fw-bold">Items:</p>
+                        <ul class="list-unstyled">
+                            {% for item in order.items.all %}
+                            <li>- {{ item.quantity }}x {{ item.menu_item.name|default:"Deleted Item" }} (${{ item.price }})</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="col-md-3 text-end d-flex flex-column justify-content-center">
+                        <span class="text-muted">Total Paid</span>
+                        <h4>${{ order.total_price }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info text-center py-4">
+            You haven't placed any orders yet. 
+            <br><a href="{% url 'customer_menu' %}" class="btn btn-outline-primary mt-2">View Menu</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

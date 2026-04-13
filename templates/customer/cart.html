@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Your Shopping Cart</h2>
+
+<div class="card">
+    <div class="card-body">
+        {% if cart.items.all %}
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Restaurant</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c_item in cart.items.all %}
+                <tr>
+                    <td>{{ c_item.menu_item.name }}</td>
+                    <td>{{ c_item.menu_item.restaurant.username }}</td>
+                    <td>${{ c_item.menu_item.price }}</td>
+                    <td>{{ c_item.quantity }}</td>
+                    <td class="fw-bold">${{ c_item.total_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="text-end fs-4"><strong>Grand Total:</strong></td>
+                    <td class="fs-4"><strong>${{ cart.total_price }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="text-end">
+            <a href="{% url 'checkout' %}" class="btn btn-success btn-lg">Proceed to Checkout -></a>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <h4>Your cart is empty.</h4>
+            <a href="{% url 'customer_menu' %}" class="btn btn-primary mt-3">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

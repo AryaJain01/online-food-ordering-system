@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Restaurant Dashboard</h2>
+    <a href="{% url 'add_item' %}" class="btn btn-success">+ Add Menu Item</a>
+</div>
+
+<div class="row">
+    <!-- Menu Management -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">Your Menu Items</div>
+            <ul class="list-group list-group-flush">
+                {% for item in items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ item.name }}</strong> - ${{ item.price }}<br>
+                        <small class="text-muted">{{ item.description|truncatechars:50 }}</small>
+                    </div>
+                    <div>
+                        <a href="{% url 'delete_item' item.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No items in your menu yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Active Orders Management -->
+    <div class="col-md-6">
+        <div class="card bg-light">
+            <div class="card-header bg-primary text-white">Latest Orders</div>
+            <ul class="list-group list-group-flush">
+                {% for order in orders %}
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <strong>Order #{{ order.id }}</strong>
+                        <span class="badge bg-secondary">{{ order.status }}</span>
+                    </div>
+                    <p class="mb-1"><small>By {{ order.customer.username }} | Total: ${{ order.total_price }}</small></p>
+                    <form method="post" action="{% url 'update_order_status' order.id %}">
+                        {% csrf_token %}
+                        <div class="input-group input-group-sm">
+                            <select name="status" class="form-select">
+                                <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready</option>
+                                <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                            </select>
+                            <button class="btn btn-primary" type="submit">Update</button>
+                        </div>
+                    </form>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No pending orders.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
